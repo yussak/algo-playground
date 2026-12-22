@@ -1,0 +1,16 @@
+{
+  "name": "sort-lab",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "wasm": "rustc --edition=2021 --target wasm32-unknown-unknown --crate-type cdylib -O -C strip=symbols sort.rs -o sort.wasm",
+    "dev": "vite",
+    "build": "tsc --noEmit --target es2022 --module esnext --moduleResolution bundler --strict --types vite/client --skipLibCheck main.ts worker.ts asset.d.ts && vite build",
+    "test": "node test.mjs"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "vite": "^7.3.8",
+    "vite-plugin-singlefile": "^2.3.4"
+  }
+}

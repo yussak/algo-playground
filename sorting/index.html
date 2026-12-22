@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sort Lab | ソート速度比較</title>
+<link rel="stylesheet" href="./style.css">
+<header><nav><strong><i></i>Sort Lab</strong><button id="help">ⓘ　計測のしくみ</button></nav></header>
+<main>
+<h1>ソート速度比較</h1>
+<p>同じ配列を JavaScript と Rust / Wasm で並べ替えて、実行時間を比べよう。</p>
+<section>
+<div class="controls">
+<label>アルゴリズム<select id="algo"><option>バブルソート</option><option>マージソート</option><option>クイックソート</option></select></label>
+<label>要素数<select id="size"><option value="100">100</option><option value="1000">1,000</option><option value="5000">5,000</option><option value="10000" selected>10,000</option></select></label>
+<label>データの並び<select id="order"><option>ランダム</option><option>昇順</option><option>降順</option><option>重複が多い</option></select></label>
+<button id="run"><svg viewBox="0 0 20 20"><path fill="currentColor" d="M5 2L18 10L5 18Z"/></svg>比較を実行</button>
+</div>
+<div class="panel">
+<div class="row"><h2>配列のプレビュー</h2><button id="shuffle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h3q3 0 6 6t6 6h3m-4-4 4 4-4 4M3 18h3q2 0 4-3m4-6q2-3 4-3h3m-4-4 4 4-4 4"/></svg>再生成</button><div class="tabs"><button id="before">ソート前</button><button id="after">ソート後</button></div></div>
+<canvas aria-label="配列の値を高さで示した棒グラフ"></canvas>
+<small>全体から等間隔に抽出した100個の値を表示</small>
+</div></section>
+<div class="bottom">
+<section class="panel"><div class="row"><h2>計測結果</h2><span id="state" role="status"></span></div>
+<div class="result"><b><em>JS</em>JavaScript</b><output></output><div class="track"><div></div></div></div>
+<div class="result wasm"><b><em>W</em>Rust / Wasm</b><output></output><div class="track"><div></div></div></div>
+<small>各5回の中央値 ・ 入力のコピーと描画を除く</small>
+</section>
+<section class="panel lesson"><div class="row"><h2 id="name"></h2><code id="cost"></code></div><p id="explain"></p><aside id="tip"></aside></section>
+</div>
+</main>
+<dialog><h2>計測のしくみ</h2><p>Rust で書いた関数を WebAssembly（Wasm）にコンパイルし、ブラウザの JavaScript から呼び出しています。データは端末内で処理します。</p><p>両方に同じ32ビット符号なし整数の配列をコピーします。各1回の予備実行後、順番を交互に変えて5回ずつ計測し、真ん中の値を表示します。毎回、標準ソートの結果と全要素を照合します。</p><p>関数呼び出しを含み、Wasm の初期化、入力コピー、検証、描画は除きます。短い処理はタイマーの精度に左右されます。結果はこの端末と実装での目安です。</p><form method="dialog"><button>閉じる</button></form></dialog>
+<script type="module" src="./main.ts"></script>
+</html>
