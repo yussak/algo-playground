@@ -17,3 +17,23 @@ for (const [id,sort] of algorithms.entries()) {
   }
   console.log(sort.name,'OK')
 }
+
+import {Replay} from './replay.ts'
+for (let id=0; id<3; id++) {
+  for (const n of [2,10,50,200]) {
+    for (const f of [i=>i,i=>n-i,()=>7,()=>Math.random()*8,()=>Math.random()*n]) {
+      const input = Uint32Array.from({length:n},(_,i)=>f(i))
+      const r = new Replay(w,input,id)
+      r.seek(r.length)
+      assert.deepEqual(r.values,input.slice().sort())
+      const counts = [r.comparisons,r.changes]
+      if(id===0 && input.every((x,i)=>x===n-i))
+        assert.deepEqual(counts,[n*(n-1)/2,n*(n-1)/2])
+      r.seek(0)
+      assert.deepEqual(r.values,input)
+      r.seek(r.length)
+      assert.deepEqual([r.comparisons,r.changes],counts)
+    }
+  }
+}
+console.log('Trace replay and rewind OK')

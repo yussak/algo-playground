@@ -1,8 +1,9 @@
+import {prepare,stop} from './player'
 import Bench from './worker?worker&inline'
 
 const get = (id:string)=>document.getElementById(id)!
 const [algo,size,order] = document.querySelectorAll('select')
-const canvas = document.querySelector('canvas')!
+const canvas = document.querySelector('#preview canvas') as HTMLCanvasElement
 const dialog = document.querySelector('dialog')!
 const after = get('after') as HTMLButtonElement
 const lessons = [
@@ -13,6 +14,7 @@ const lessons = [
 let input:Uint32Array, sorted:Uint32Array|undefined, worker:Worker|undefined
 let showAfter = false
 function draw(){
+  if(watching) return
   const a = showAfter && sorted ? sorted : input
   const d = devicePixelRatio
   canvas.width = canvas.clientWidth*d
@@ -42,6 +44,9 @@ function results(times?:number[]){
 }
 function run(){
   worker?.terminate()
+  worker = undefined
+  if(watching) return prepare(input,algo.selectedIndex)
+  stop()
   const state = get('state')
   state.textContent='計測中…'
   results()
@@ -68,11 +73,12 @@ function generate(){
     switch(order.selectedIndex){
       case 1:return i+1
       case 2:return n-i
-      case 3:return (1+Math.floor(Math.random()*8))*n/8
+      case 3:return Math.ceil((1+Math.floor(Math.random()*8))*n/8)
       default:return 1+Math.floor(Math.random()*n)
     }
   })
   ;(get('shuffle') as HTMLButtonElement).disabled = [1,2].includes(order.selectedIndex)
+  ;(get('new') as HTMLButtonElement).disabled = [1,2].includes(order.selectedIndex)
   run()
 }
 function lesson(){
@@ -89,6 +95,23 @@ get('shuffle').onclick=generate
 get('run').onclick=run
 algo.onchange=()=>{lesson();run()}
 size.onchange=order.onchange=generate
+let watching = true
+const sizes = [10000,20]
+function mode(watch:boolean){
+  if(size.dataset.ready) sizes[Number(watching)] = Number(size.value)
+  size.dataset.ready = "1"
+  watching = watch
+  for(const id of ["player","source","stats","new"]) get(id).hidden = !watch
+  for(const id of ["preview","results","run","help"]) get(id).hidden = watch
+  get("watch").setAttribute("aria-pressed",String(watch))
+  get("bench").setAttribute("aria-pressed",String(!watch))
+  size.replaceChildren(...(watch?[10,20,50,100,200]:[100,1000,5000,10000]).map(n=>new Option(n.toLocaleString("ja-JP"),String(n))))
+  size.value = String(sizes[Number(watch)])
+  generate()
+}
+get("new").onclick=generate
+get("watch").onclick=()=>{if(!watching) mode(true)}
+get("bench").onclick=()=>{if(watching) mode(false)}
 lesson()
-generate()
+mode(true)
 new ResizeObserver(draw).observe(canvas)
