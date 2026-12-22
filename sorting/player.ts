@@ -174,8 +174,19 @@ get('play').onclick = ()=>{
   timer = requestAnimationFrame(tick)
   render()
 }
-get('next').onclick = ()=>move(Number(seek.value)+1)
-get('back').onclick = ()=>move(Number(seek.value)-1)
+get('next').onclick = ()=>move(cursor+1)
+get('back').onclick = ()=>move(cursor-1)
+document.addEventListener('keydown', event=>{
+  if(!replay || get('animation').hidden || event.defaultPrevented || event.isComposing) return
+  if(event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+  if(event.key!=='ArrowLeft' && event.key!=='ArrowRight') return
+  // スライダーなどの標準キー操作と二重に移動しないようにする。
+  const target = event.target
+  if(target instanceof HTMLElement && (target.isContentEditable ||
+    target.closest('select, textarea, input:not([type=checkbox]), dialog'))) return
+  event.preventDefault()
+  move(cursor + (event.key==='ArrowRight' ? 1 : -1))
+})
 get('reset').onclick = ()=>move(0)
 seek.oninput = ()=>move(Number(seek.value))
 new ResizeObserver(paint).observe(get('player'))
