@@ -97,3 +97,48 @@ pre .active{background:#425abc;color:white}
 #lanes{margin:10px 0}
 #lanes b{font-size:13px;display:block;margin-top:8px}
 #lanes canvas{height:87px;margin:0}
+
+/* ベンチマーク */
+#benchmark section + section{margin-top:18px}
+#benchmark h2{margin-bottom:5px}
+#benchmark .controls{grid-template-columns:1fr 1fr .85fr .85fr}
+#fresh{height:45px;background:#eff2ff;color:#304bc9}
+#pairs{margin:15px 0;border-bottom:1px solid #e6ebf3}
+.pair,.timing,#counts{display:grid;align-items:center;gap:18px}
+.pair{grid-template-columns:145px 1fr 78px;border-top:1px solid #e6ebf3;padding:15px 0}
+.timing{grid-template-columns:98px 1fr 105px;font-size:13px;gap:10px}
+.timing+.timing{margin-top:6px}
+.timing b,.ratio{text-align:right;font-variant-numeric:tabular-nums}
+.timing .track{grid-column:auto;height:11px}
+.timing .track div{background:#e6a527}
+.timing+.timing .track div{background:#7058e6}
+.ratio{font-weight:700;color:#3448b7}
+.ratio small{font-weight:400}
+.filters,#keys,#keys button{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.filters{justify-content:space-between;margin:14px 0}
+#language{width:auto;height:38px;margin:0}
+#keys button{font-size:13px;padding:6px 9px;background:#f2f5fb;gap:6px}
+#keys i{display:block;margin:0;box-shadow:none;width:10px;height:10px;border-radius:50%}
+#keys [aria-pressed=false]{opacity:.5;text-decoration:line-through}
+#plot{width:100%;height:240px;display:block;margin-top:12px;fill:#55637b;font-size:11px}
+#ticks{height:44px;position:relative}
+#ticks button{font-size:12px;position:absolute;transform:translateX(-50%);padding:4px;color:#566585}
+#ticks [aria-pressed=true]{color:#3655ed;background:#edf1ff}
+#counts{grid-template-columns:repeat(3,1fr);margin:18px 0}
+#counts>div{border:1px solid #e4e9f4;border-radius:10px;padding:14px}
+#counts p{font-size:14px;margin:8px 0;font-variant-numeric:tabular-nums}
+@media(max-width:740px){
+#benchmark .controls{grid-template-columns:1fr 1fr}
+#benchmark .row{flex-wrap:wrap}
+.pair{grid-template-columns:1fr auto;gap:7px}
+.pair>div:first-child small,.ratio small{display:inline;margin:0 5px;font-size:11px}
+.timing{grid-template-columns:86px 1fr 90px;font-size:12px;gap:4px}
+.pair>div:nth-child(2){grid-area:2/1/3/3}
+#counts{grid-template-columns:1fr;gap:8px}
+#counts>div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+#ticks button{font-size:11px}
+#ticks button:nth-child(even){top:22px}
+#ticks{height:52px}
+#keys{gap:5px}
+#keys button{padding:5px;font-size:12px}
+}

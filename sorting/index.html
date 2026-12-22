@@ -8,12 +8,12 @@
 <main>
 <h1>ソートを学ぶ</h1>
 <div class="tabs modes"><button id="watch">アニメーション</button><button id="bench">速度比較</button></div>
-<section>
+<div id="animation"><section>
 <div class="controls">
 <label>アルゴリズム<select id="algo"><option>バブルソート</option><option>マージソート</option><option>クイックソート</option></select></label>
 <label>要素数<select id="size"><option value="100">100</option><option value="1000">1,000</option><option value="5000">5,000</option><option value="10000" selected>10,000</option></select></label>
 <label>データの並び<select id="order"><option>ランダム</option><option>昇順</option><option>降順</option><option>重複が多い</option></select></label>
-<button id="new">↻　配列を再生成</button><button id="run"><svg viewBox="0 0 20 20"><path fill="currentColor" d="M5 2L18 10L5 18Z"/></svg>比較を実行</button>
+<button id="new">↻　配列を再生成</button>
 </div>
 <div id="player" class="panel">
 <div class="row"><h2>Rust / Wasm</h2><label class="multi"><input id="multi" type="checkbox"> 3種類を同時再生</label><div class="legend"><span>比較</span><span>交換・書込</span><span>基準値</span><span>確定</span></div></div>
@@ -28,21 +28,46 @@
 <label>速度 <select id="speed"><option>0.25×</option><option>0.5×</option><option selected>1×</option><option>2×</option><option>5×</option><option>20×</option><option>100×</option></select></label>
 </div>
 </div>
-<div class="panel" id="preview">
-<div class="row"><h2>配列のプレビュー</h2><button id="shuffle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h3q3 0 6 6t6 6h3m-4-4 4 4-4 4M3 18h3q2 0 4-3m4-6q2-3 4-3h3m-4-4 4 4-4 4"/></svg>再生成</button><div class="tabs"><button id="before">ソート前</button><button id="after">ソート後</button></div></div>
-<canvas aria-label="配列の値を高さで示した棒グラフ"></canvas>
-<small>全体から等間隔に抽出した100個の値を表示</small>
-</div></section>
+</section>
 <div class="bottom">
 <section class="panel" id="source"><div class="row"><h2>実行中のコード</h2><code>sort.rs</code></div><pre></pre></section>
-<section class="panel" id="results"><div class="row"><h2>計測結果</h2><span id="state" role="status"></span></div>
-<div class="result"><b><em>JS</em>JavaScript</b><output></output><div class="track"><div></div></div></div>
-<div class="result wasm"><b><em>W</em>Rust / Wasm</b><output></output><div class="track"><div></div></div></div>
-<small>各5回の中央値 ・ 入力のコピーと描画を除く</small>
-</section>
 <section class="panel lesson"><div class="row"><h2 id="name"></h2><code id="cost"></code></div><p id="explain"></p><div id="stats"></div><aside id="tip"></aside></section>
 </div>
+</div>
+<div id="benchmark" hidden>
+<section>
+<div class="controls">
+<label>データの並び<select id="pattern"><option>ランダム</option><option>昇順</option><option>降順</option><option>重複が多い</option></select></label>
+<label>表示する要素数<select id="focus"></select></label>
+<button id="fresh">↻ 配列を再生成</button>
+<button id="run">再計測</button>
+</div>
+<div class="panel">
+<div class="row"><h2>実行時間の比較</h2><span id="state" role="status"></span></div>
+<small>同じ配列で各5回の中央値を比較します。短いほど高速です。</small>
+<div id="pairs"></div>
+<small>速度比は JavaScript の時間 ÷ Rust / Wasm の時間。1倍を超えると Rust / Wasm が高速です。</small>
+</div>
+</section>
+<section class="panel">
+<div class="row"><h2>要素数と実行時間</h2><label><input type="checkbox" id="log" checked> 縦軸を対数表示</label></div>
+<div class="filters">
+<select id="language" aria-label="表示する実行環境"><option>両方の実行環境</option><option>JavaScript</option><option>Rust / Wasm</option></select>
+<div id="keys"></div>
+</div>
+<small>実線は JavaScript、破線は Rust / Wasm。要素数を選ぶと詳細を表示します。</small>
+<svg id="plot" role="img" aria-label="要素数ごとの実行時間（ミリ秒）"></svg>
+<div id="ticks"></div>
+<small id="scale"></small>
+</section>
+<section class="panel">
+<h2 id="detail"></h2>
+<small>Rust / Wasm の操作回数と、要素数を半分にした場合に対する実行時間の倍率</small>
+<div id="counts"></div>
+<aside>降順のバブルソートでは、要素数を2倍にすると比較回数は約4倍になります。実行時間の倍率も比べてみましょう。</aside>
+</section>
+</div>
 </main>
-<dialog><h2>計測のしくみ</h2><p>Rust で書いた関数を WebAssembly（Wasm）にコンパイルし、ブラウザの JavaScript から呼び出しています。データは端末内で処理します。</p><p>両方に同じ32ビット符号なし整数の配列をコピーします。各1回の予備実行後、順番を交互に変えて5回ずつ計測し、真ん中の値を表示します。毎回、標準ソートの結果と全要素を照合します。</p><p>関数呼び出しを含み、Wasm の初期化、入力コピー、検証、描画は除きます。短い処理はタイマーの精度に左右されます。結果はこの端末と実装での目安です。</p><form method="dialog"><button>閉じる</button></form></dialog>
+<dialog><h2>計測のしくみ</h2><p>Rust で書いた関数を WebAssembly（Wasm）にコンパイルし、ブラウザの JavaScript から呼び出しています。データは端末内で処理します。</p><p>両方に同じ32ビット符号なし整数の配列をコピーします。予備計測後、順番を交互に変えて5回ずつ計測し、真ん中の値を表示します。毎回、標準ソートの結果と全要素を照合します。</p><p>短い処理は複数の配列をまとめて計測し、1回あたりに換算します。関数呼び出しを含み、Wasm の初期化、入力コピー、検証、操作回数の集計、描画は除きます。短い処理はタイマーの精度に左右されます。結果はこの端末と実装での目安です。</p><form method="dialog"><button>閉じる</button></form></dialog>
 <script type="module" src="./main.ts"></script>
 </html>

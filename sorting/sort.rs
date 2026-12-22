@@ -1,5 +1,6 @@
 // ブラウザからこの領域に Uint32Array で入力を書き込む。
-static mut DATA: [u32; 10000] = [0; 10000];
+const CAPACITY: usize = 1 << 20;
+static mut DATA: [u32; CAPACITY] = [0; CAPACITY];
 
 #[no_mangle]
 pub extern "C" fn buffer() -> *mut u32 {
@@ -8,10 +9,16 @@ pub extern "C" fn buffer() -> *mut u32 {
 
 #[no_mangle]
 pub extern "C" fn sort(n: usize, algorithm: u32) {
-    assert!(n <= 10000);
+    sort_at(n, algorithm, 0);
+}
+
+// 短い処理をまとめて測るため、あらかじめ複製した入力を順に使う。
+#[no_mangle]
+pub extern "C" fn sort_at(n: usize, algorithm: u32, offset: usize) {
+    assert!(n <= 10000 && offset <= CAPACITY - n);
     // 単一スレッドの Wasm インスタンス内でのみ使用する。
-    let a = unsafe { std::slice::from_raw_parts_mut(buffer(), n) };
-    dispatch::<false>(a, algorithm);
+    let a = unsafe { std::slice::from_raw_parts_mut(buffer().add(offset), n) };
+    dispatch::<0>(a, algorithm);
 }
 
 // 200件の降順バブルソートでも比較・交換は各19,900回。
@@ -28,9 +35,29 @@ pub extern "C" fn trace(n: usize, algorithm: u32) -> usize {
     assert!(n <= 200);
     unsafe {
         COUNT = 0;
-        dispatch::<true>(std::slice::from_raw_parts_mut(buffer(), n), algorithm);
+        dispatch::<1>(std::slice::from_raw_parts_mut(buffer(), n), algorithm);
         COUNT
     }
+}
+
+static mut COMPARISONS: u32 = 0;
+static mut CHANGES: u32 = 0;
+
+// 操作回数は時間計測とは別に集計する。
+#[no_mangle]
+pub extern "C" fn count(n: usize, algorithm: u32) -> u32 {
+    assert!(n <= 10000);
+    unsafe {
+        COMPARISONS = 0;
+        CHANGES = 0;
+        dispatch::<2>(std::slice::from_raw_parts_mut(buffer(), n), algorithm);
+        COMPARISONS
+    }
+}
+
+#[no_mangle]
+pub extern "C" fn changes() -> u32 {
+    unsafe { CHANGES }
 }
 
 const COMPARE: u32 = 0;
@@ -42,8 +69,16 @@ const SCAN: u32 = 5;
 
 // 計測版ではコンパイル時に記録を取り除く。行番号は次の操作を指す。
 #[inline(always)]
-fn log<const RECORD: bool>(kind: u32, i: usize, value: usize, line: u32) {
-    if RECORD {
+fn log<const RECORD: u8>(kind: u32, i: usize, value: usize, line: u32) {
+    if RECORD == 2 {
+        unsafe {
+            match kind {
+                COMPARE | SCAN => COMPARISONS += 1,
+                SWAP | WRITE => CHANGES += 1,
+                _ => (),
+            }
+        }
+    } else if RECORD == 1 {
         unsafe {
             EVENTS[COUNT] = [kind, i as u32, value as u32, line + 1];
             COUNT += 1;
@@ -51,7 +86,7 @@ fn log<const RECORD: bool>(kind: u32, i: usize, value: usize, line: u32) {
     }
 }
 
-fn dispatch<const R: bool>(a: &mut [u32], algorithm: u32) {
+fn dispatch<const R: u8>(a: &mut [u32], algorithm: u32) {
     match algorithm {
         0 => bubble::<R>(a),
         1 => merge::<R>(a, &mut [0; 10000][..a.len()], 0),
@@ -60,7 +95,7 @@ fn dispatch<const R: bool>(a: &mut [u32], algorithm: u32) {
     }
 }
 
-fn bubble<const R: bool>(a: &mut [u32]) {
+fn bubble<const R: u8>(a: &mut [u32]) {
     for end in (1..a.len()).rev() {
         let mut changed = false;
         for i in 0..end {
@@ -77,7 +112,7 @@ fn bubble<const R: bool>(a: &mut [u32]) {
     }
 }
 
-fn merge<const R: bool>(a: &mut [u32], tmp: &mut [u32], base: usize) {
+fn merge<const R: u8>(a: &mut [u32], tmp: &mut [u32], base: usize) {
     if a.len() < 2 { return; }
     let m = a.len()/2;
     merge::<R>(&mut a[..m], &mut tmp[..m], base);
@@ -99,7 +134,7 @@ fn merge<const R: bool>(a: &mut [u32], tmp: &mut [u32], base: usize) {
     }
 }
 
-fn quick<const R: bool>(mut a: &mut [u32], mut base: usize) {
+fn quick<const R: u8>(mut a: &mut [u32], mut base: usize) {
     while a.len() > 1 {
         log::<R>(PIVOT, base+a.len()/2, 0, line!());
         let pivot = a[a.len()/2];

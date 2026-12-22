@@ -37,3 +37,24 @@ for (let id=0; id<3; id++) {
   }
 }
 console.log('Trace replay and rewind OK')
+
+for(const [id] of algorithms.entries()){
+  const n = 10000
+  const input = Uint32Array.from({length:n},(_,i)=>n-i)
+  const memory = new Uint32Array(w.memory.buffer,w.buffer(),2*n)
+  memory.set(input)
+  memory.set(input,n)
+  w.sort_at(n,id,n)
+  assert.deepEqual(memory.slice(n),input.slice().sort())
+  assert.deepEqual(memory.slice(0,n),input)
+  const comparisons = w.count(n,id)
+  if(id===0) assert.deepEqual([comparisons,w.changes()],[49995000,49995000])
+  assert.deepEqual(memory.slice(0,n),memory.slice(n))
+  const small = input.slice(0,100)
+  const replay = new Replay(w,small,id)
+  replay.seek(replay.length)
+  memory.set(small)
+  assert.equal(w.count(small.length,id),replay.comparisons)
+  assert.equal(w.changes(),replay.changes)
+}
+console.log('Batch offsets and operation counts OK')
