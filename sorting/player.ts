@@ -10,7 +10,7 @@ const pre = document.querySelector('pre')!
 const lines = source.split('\n')
 const multi = get('multi') as HTMLInputElement
 const lanes = get('lanes')
-const tracks = ['バブルソート','マージソート','クイックソート'].map(name=>{
+const tracks = ['バブルソート','マージソート','クイックソート','挿入ソート','ハイブリッドソート'].map(name=>{
   const label = document.createElement('b')
   const chart = document.createElement('canvas')
   chart.setAttribute('aria-label',name)
@@ -44,6 +44,7 @@ export async function prepare(input:Uint32Array,id:number){
       if(token!==version) return
       engine = instance.exports as unknown as ConstructorParameters<typeof Replay>[0]
     }
+    engine.set_cutoff(Number((get('animcutoff') as HTMLSelectElement).value))
     group = multi.checked ? tracks.map((_,i)=>new Replay(engine!, input,i)) : [new Replay(engine,input,id)]
     replay = multi.checked ? group[id] : group[0]
     cursor = 0
@@ -51,8 +52,8 @@ export async function prepare(input:Uint32Array,id:number){
     seek.max = String(total)
     lanes.hidden = !multi.checked
     canvas.hidden = multi.checked
-    const start = lines.findIndex(l=>l.startsWith('fn '+['bubble','merge','quick'][id]+'<'))
-    const end = lines.findIndex((l,i)=>i>start && l==='}')
+    const start = lines.findIndex(l=>l.startsWith('fn '+['bubble','merge','quick','insertion','insertion'][id]+'<'))
+    const end = id===4 ? lines.length-1 : lines.findIndex((l,i)=>i>start && l==='}')
     pre.replaceChildren()
     for(let i=start;i<=end;i++){
       if(lines[i].includes('log::<R>')) continue
@@ -128,6 +129,10 @@ function render(){
     case WRITE: message = (i+1)+' 番目に '+j+' を書き込み'; break
     case PIVOT: message = a[i]+' を基準値に選択'; break
     case FIXED: message = (i+1)+' 番目の値 '+a[i]+' が確定'; break
+  }
+  if(algorithm===4 && line){
+    const split = lines.findIndex(l=>l.startsWith('fn quick<'))
+    message = (line<=split?'挿入':'クイック')+' ・ '+message
   }
   if(multi.checked){
     const completed = group.filter(r=>r.position===r.length).length

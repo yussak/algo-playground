@@ -10,13 +10,18 @@
 <div class="tabs modes"><button id="watch">アニメーション</button><button id="bench">速度比較</button></div>
 <div id="animation"><section>
 <div class="controls">
-<label>アルゴリズム<select id="algo"><option>バブルソート</option><option>マージソート</option><option>クイックソート</option></select></label>
+<label>アルゴリズム<select id="algo"><option>バブルソート</option><option>マージソート</option><option>クイックソート</option><option>挿入ソート</option><option>ハイブリッドソート</option></select></label>
 <label>要素数<select id="size"><option value="100">100</option><option value="1000">1,000</option><option value="5000">5,000</option><option value="10000" selected>10,000</option></select></label>
-<label>データの並び<select id="order"><option>ランダム</option><option>昇順</option><option>降順</option><option>重複が多い</option></select></label>
+<label>データの並び<select id="order"><option>ランダム</option><option>昇順</option><option>降順</option><option>重複が多い</option><option>ほぼ昇順</option><option>末尾に最小値</option><option>すべて同じ</option></select></label>
 <button id="new">↻　配列を再生成</button>
 </div>
+<div class="tuning">
+<label id="animdisorder" hidden>昇順からのランダム交換 <output>1</output> 回
+<input type="range" id="animswaps" min="0" max="30" value="1"></label>
+<label>挿入ソートに切り替える長さ（ハイブリッド）<select id="animcutoff"><option>2</option><option>4</option><option>8</option><option selected>16</option><option>32</option><option>64</option><option>128</option></select> 件以下</label>
+</div>
 <div id="player" class="panel">
-<div class="row"><h2>Rust / Wasm</h2><label class="multi"><input id="multi" type="checkbox"> 3種類を同時再生</label><div class="legend"><span>比較</span><span>交換・書込</span><span>基準値</span><span>確定</span></div></div>
+<div class="row"><h2>Rust / Wasm</h2><label class="multi"><input id="multi" type="checkbox"> 5種類を同時再生</label><div class="legend"><span>比較</span><span>交換・書込</span><span>基準値</span><span>確定</span></div></div>
 <div id="lanes" hidden>
 <small>同じ操作数で進みます。実行時間の比較は「速度比較」で確認できます。</small>
 </div>
@@ -37,15 +42,25 @@
 <div id="benchmark" hidden>
 <section>
 <div class="controls">
-<label>データの並び<select id="pattern"><option>ランダム</option><option>昇順</option><option>降順</option><option>重複が多い</option></select></label>
+<label>データの並び<select id="pattern"><option>ランダム</option><option>昇順</option><option>降順</option><option>重複が多い</option><option>ほぼ昇順</option><option>末尾に最小値</option><option>すべて同じ</option></select></label>
 <label>表示する要素数<select id="focus"></select></label>
 <button id="fresh">↻ 配列を再生成</button>
 <button id="run">再計測</button>
 </div>
 <div class="panel">
-<label class="ruby"><input id="ruby" type="checkbox"> Ruby も計測（初回約17 MB・1万件では1分以上かかる場合があります）</label>
+<div class="row experiments"><label>計測範囲<select id="range"><option>小規模（4〜256件）</option><option>通常（100〜10,000件）</option></select></label><button id="example">末尾に最小値を置いて試す</button></div>
+<div class="tuning">
+<label id="disorder" hidden>昇順からのランダム交換 <output>1</output> 回
+<input type="range" id="swaps" min="0" max="30" value="1"></label>
+<label>挿入ソートに切り替える長さ（ハイブリッド）<select id="cutoff"><option>2</option><option>4</option><option>8</option><option selected>16</option><option>32</option><option>64</option><option>128</option></select> 件以下</label>
+</div><label class="ruby"><input id="ruby" type="checkbox"> Ruby も計測（初回約17 MB・1万件では1分以上かかる場合があります）</label>
 <div class="row"><h2>実行時間の比較</h2><span id="state" role="status"></span></div>
 <small>同じ配列で各5回の中央値を比較します。短いほど高速です。</small>
+<div class="insight">
+<label>挿入ソートと比較する相手 <select id="opponent"><option value="2">クイック</option><option value="1">マージ</option><option value="0">バブル</option><option value="4">ハイブリッド</option></select></label>
+<div id="crossings"></div>
+<small>時間の中央値の大小が入れ替わった隣接区間を表示します。僅差の場合は再計測してください。</small>
+</div>
 <div id="pairs"></div>
 <small>速度比は JavaScript の時間 ÷ 各実装の時間。1倍を超えるとその実装が高速です。</small>
 </div>
@@ -65,7 +80,7 @@
 <h2 id="detail"></h2>
 <small>Rust / Wasm の操作回数と、要素数を半分にした場合に対する実行時間の倍率</small>
 <div id="counts"></div>
-<aside>降順のバブルソートでは、要素数を2倍にすると比較回数は約4倍になります。実行時間の倍率も比べてみましょう。</aside>
+<aside>「末尾に最小値」で比べると、挿入ソートは最後の値を一度に左端へ移動できます。バブルソートは1周につき1つ左へ動かすため、何度も配列を走査します。</aside>
 </section>
 </div>
 </main>

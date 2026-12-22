@@ -5,6 +5,7 @@ type Engine = {
   memory: WebAssembly.Memory
   buffer(): number
   trace(n:number,id:number): number
+  set_cutoff(n:number):void
   events(): number
 }
 
@@ -38,7 +39,8 @@ export class Replay {
       const [kind,i,j] = this.current
       const a = this.values
       switch(kind){
-        case COMPARE: case SCAN: this.comparisons++; break
+        case COMPARE: this.pivot = -1; this.comparisons++; break
+        case SCAN: this.comparisons++; break
         case SWAP:
           ;[a[i],a[j]] = [a[j],a[i]]
           if(this.pivot === i) this.pivot = j

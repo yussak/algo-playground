@@ -32,8 +32,19 @@ def merge(a, lo = 0, hi = a.length, tmp = Array.new(a.length))
   (lo...hi).each { |k| a[k] = tmp[k] }
 end
 
-def quick(a, lo = 0, hi = a.length)
+def insertion(a, lo = 0, hi = a.length)
+  (lo + 1...hi).each do |i|
+    j = i
+    while j > lo && a[j - 1] > a[j]
+      a[j - 1], a[j] = a[j], a[j - 1]
+      j -= 1
+    end
+  end
+end
+
+def quick(a, lo = 0, hi = a.length, cutoff = 1)
   while hi - lo > 1
+    return insertion(a, lo, hi) if hi - lo <= cutoff
     pivot = a[(lo + hi) / 2]
     i, j = lo, hi
     while i < j
@@ -45,17 +56,17 @@ def quick(a, lo = 0, hi = a.length)
       j -= 1
     end
     if j - lo < hi - i
-      quick(a, lo, j)
+      quick(a, lo, j, cutoff)
       lo = i
     else
-      quick(a, i, hi)
+      quick(a, i, hi, cutoff)
       hi = j
     end
   end
 end
 
-def measure(input, expected, id)
-  run = method([:bubble, :merge, :quick].fetch(id))
+def measure(input, expected, id, cutoff = 16)
+  run = id == 4 ? ->(a) { quick(a, 0, a.length, cutoff) } : method([:bubble, :merge, :quick, :insertion].fetch(id))
   repeats = 1
   trial = lambda do
     copies = Array.new(repeats) { input.dup }

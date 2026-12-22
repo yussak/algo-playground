@@ -86,11 +86,21 @@ fn log<const RECORD: u8>(kind: u32, i: usize, value: usize, line: u32) {
     }
 }
 
+static mut CUTOFF: usize = 16;
+
+#[no_mangle]
+pub extern "C" fn set_cutoff(n: usize) {
+    assert!((1..=128).contains(&n));
+    unsafe { CUTOFF = n; }
+}
+
 fn dispatch<const R: u8>(a: &mut [u32], algorithm: u32) {
     match algorithm {
         0 => bubble::<R>(a),
         1 => merge::<R>(a, &mut [0; 10000][..a.len()], 0),
-        2 => quick::<R>(a, 0),
+        2 => quick::<R>(a, 0, 1),
+        3 => insertion::<R>(a, 0),
+        4 => quick::<R>(a, 0, unsafe { CUTOFF }),
         _ => unreachable!(),
     }
 }
@@ -134,8 +144,25 @@ fn merge<const R: u8>(a: &mut [u32], tmp: &mut [u32], base: usize) {
     }
 }
 
-fn quick<const R: u8>(mut a: &mut [u32], mut base: usize) {
+fn insertion<const R: u8>(a: &mut [u32], base: usize) {
+    for i in 1..a.len() {
+        let mut j = i;
+        while j > 0 {
+            log::<R>(COMPARE, base+j-1, base+j, line!());
+            if a[j-1] <= a[j] { break; }
+            log::<R>(SWAP, base+j-1, base+j, line!());
+            a.swap(j-1, j);
+            j -= 1;
+        }
+    }
+}
+
+fn quick<const R: u8>(mut a: &mut [u32], mut base: usize, cutoff: usize) {
     while a.len() > 1 {
+        if a.len() <= cutoff {
+            insertion::<R>(a, base);
+            return;
+        }
         log::<R>(PIVOT, base+a.len()/2, 0, line!());
         let pivot = a[a.len()/2];
         let (mut i, mut j) = (0, a.len());
@@ -160,11 +187,11 @@ fn quick<const R: u8>(mut a: &mut [u32], mut base: usize) {
         let (prefix, right) = a.split_at_mut(i);
         let left = &mut prefix[..j];
         if left.len() < right.len() {
-            quick::<R>(left, base);
+            quick::<R>(left, base, cutoff);
             base += i;
             a = right;
         } else {
-            quick::<R>(right, base+i);
+            quick::<R>(right, base+i, cutoff);
             a = left;
         }
     }

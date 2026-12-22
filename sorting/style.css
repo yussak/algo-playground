@@ -148,3 +148,31 @@ pre .active{background:#425abc;color:white}
   nav strong{font-size:18px;gap:8px;white-space:nowrap}
   nav button{font-size:12px;padding:8px 2px;white-space:nowrap}
 }
+
+.tuning,.experiments{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px}
+.tuning{padding:12px 26px;background:#f7f9ff}
+.tuning select,.experiments select,.insight select{width:auto;height:36px;margin:0 6px;padding:0 6px}
+.tuning input{display:block;accent-color:#3655ed;width:100%}
+.tuning output{font-size:14px;color:#3655ed}
+.experiments,.panel .tuning{margin-bottom:14px}
+.panel .tuning{border-radius:10px;padding:12px}
+#example{background:#eff2ff;color:#304bc9}
+.insight{margin:16px 0 0;padding:14px 16px;border-radius:12px;background:#f2f6ff}
+#crossings{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}
+#crossings>div{flex:1 1 200px;background:white;border-radius:9px;padding:10px 14px}
+#crossings strong{font-size:14px;letter-spacing:0}
+#crossings span{color:#304bc9;font-size:14px;font-weight:600}
+#counts{align-items:stretch}
+#keys{flex-wrap:wrap}
+#keys button{white-space:nowrap}
+#lanes canvas{height:66px}
+@media(max-width:740px){
+  .tuning{padding:12px}
+  .tuning select,.experiments select,.insight select{margin:4px 3px}
+  .insight{padding:10px}
+  #crossings{gap:6px}
+  #crossings>div{padding:8px}
+  #lanes canvas{height:52px}
+  #algo,#order,#pattern{max-width:100%;width:100%}
+  .controls label{min-width:0}
+}

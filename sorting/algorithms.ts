@@ -25,8 +25,23 @@ export function merge(a: Uint32Array, lo = 0, hi = a.length, tmp = new Uint32Arr
   for (let k = lo; k < hi; k++) a[k] = tmp[k]
 }
 
-export function quick(a: Uint32Array, lo = 0, hi = a.length) {
+export function insertion(a: Uint32Array, lo = 0, hi = a.length) {
+  for(let i=lo+1;i<hi;i++){
+    for(let j=i;j>lo && a[j-1]>a[j];j--){
+      const x = a[j]
+      a[j] = a[j-1]
+      a[j-1] = x
+    }
+  }
+}
+
+export function hybrid(a:Uint32Array, cutoff=16){
+  quick(a,0,a.length,cutoff)
+}
+
+export function quick(a: Uint32Array, lo = 0, hi = a.length, cutoff = 1) {
   while (hi - lo > 1) {
+    if(hi-lo<=cutoff) return insertion(a,lo,hi)
     const pivot = a[(lo + hi) >>> 1]
     let i = lo, j = hi
     while (i < j) {
@@ -38,12 +53,12 @@ export function quick(a: Uint32Array, lo = 0, hi = a.length) {
       a[--j] = x
     }
     if (j - lo < hi - i) {
-      quick(a, lo, j)
+      quick(a, lo, j, cutoff)
       lo = i
     } else {
-      quick(a, i, hi)
+      quick(a, i, hi, cutoff)
       hi = j
     }
   }
 }
-export const algorithms = [bubble, merge, quick]
+export const algorithms = [bubble, merge, quick, insertion, hybrid]

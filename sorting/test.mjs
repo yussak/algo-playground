@@ -19,7 +19,7 @@ for (const [id,sort] of algorithms.entries()) {
 }
 
 import {Replay} from './replay.ts'
-for (let id=0; id<3; id++) {
+for (let id=0; id<algorithms.length; id++) {
   for (const n of [2,10,50,200]) {
     for (const f of [i=>i,i=>n-i,()=>7,()=>Math.random()*8,()=>Math.random()*n]) {
       const input = Uint32Array.from({length:n},(_,i)=>f(i))
@@ -72,3 +72,30 @@ for(const id of algorithms.keys()){
 }
 assert.throws(()=>vm.eval('measure([2,1], [2,1], 0)'),/Ruby sort mismatch/)
 console.log('Ruby Wasm sorts and validation OK')
+
+import {makeInput,crossings} from './input.ts'
+import {hybrid} from './algorithms.ts'
+assert.deepEqual(crossings([-1,2,3,-1,undefined,2,0,-1]),[1,3])
+assert.deepEqual(makeInput(32,4,7,2026),makeInput(32,4,7,2026))
+assert.deepEqual(makeInput(32,4,0),makeInput(32,1))
+const tail = makeInput(256,5)
+for(const [id,expected] of [[0,32640],[3,509]]){
+  new Uint32Array(w.memory.buffer,w.buffer(),256).set(tail)
+  assert.equal(w.count(256,id),expected)
+  assert.equal(w.changes(),255)
+}
+for(const cutoff of [2,4,8,16,32,64,128]){
+  w.set_cutoff(cutoff)
+  for(const n of [cutoff,cutoff+1,200]){
+    const input = makeInput(n,4,12,4567)
+    const expected = input.slice().sort()
+    const r = new Replay(w,input,4)
+    r.seek(r.length)
+    assert.deepEqual(r.values,expected)
+    assert.equal(r.events[0]===3,n>cutoff)
+    vm.eval(`measure([${input}], [${expected}], 4, ${cutoff})`)
+    hybrid(input,cutoff)
+    assert.deepEqual(input,expected)
+  }
+}
+console.log('Crossings, input patterns and hybrid cutoffs OK')
