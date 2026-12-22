@@ -129,10 +129,18 @@ function render(){
     case PIVOT: message = a[i]+' を基準値に選択'; break
     case FIXED: message = (i+1)+' 番目の値 '+a[i]+' が確定'; break
   }
-  get('action').textContent = (multi.checked ? tracks[algorithm].name+' ・ ' : '') + (position===length ? '整列完了 ・ '+message : message)
+  if(multi.checked){
+    const completed = group.filter(r=>r.position===r.length).length
+    if(done) message = '全アルゴリズムの整列完了'
+    else if(position===length) message = `${completed} / ${group.length} 種類が整列完了`
+    else message = tracks[algorithm].name+' ・ '+message
+  } else if(done){
+    message = '整列完了'
+  }
+  get('action').textContent = message
   pre.querySelector('.active')?.classList.remove('active')
   const active = get('line'+line)
-  if(active){
+  if(active && position<length){
     active.classList.add('active')
     pre.scrollTop = active.offsetTop - pre.clientHeight/2
     pre.scrollLeft = Math.max(0,active.textContent!.search(/\S/)*7-18)
