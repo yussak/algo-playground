@@ -1,5 +1,7 @@
 # algo-playground
 
+[Sort Lab をブラウザで開く](https://yussak.github.io/algo-playground/)
+
 アルゴリズムの動きと処理時間を自分で試すためのリポジトリです。
 
 ## [Sorting](sorting/)
@@ -7,6 +9,8 @@
 「アニメーション」で Rust / Wasm のソートを1操作ずつ再生できます。3種類の同時再生にも対応しています。
 
 同じ配列を JavaScript と Rust / WebAssembly で並べ替えて、実行時間を比較できます。バブルソート、マージソート、クイックソートに対応しています。
+
+## ローカルで起動する
 
 Node.js 24 で以下を実行し、表示された URL をブラウザで開きます。ビルド済みの Wasm を同梱しているので、試すだけなら Rust のインストールは不要です。
 
@@ -18,3 +22,25 @@ npm run dev
 ```
 
 「速度比較」でバブルソートを選び、要素数を 10,000 に設定し、昇順と降順で処理時間がどう変わるか比べてみてください。
+
+## GitHub Pages を更新する
+
+公開元は `gh-pages` ブランチのルートです。`main` への push だけでは公開版は更新されません。最新の `main` でリポジトリのルートから次の手順を実行します。Rust を変更した場合は、先に [Wasm を再ビルド](sorting/README.md#自分で変更する) してください。
+
+```sh
+(cd sorting && npm ci && npm test && npm run build)
+```
+
+ビルド成功後、公開用の作業ディレクトリに HTML をコピーして push します。
+
+```sh
+git fetch origin gh-pages
+git worktree add --detach ../algo-pages-deploy origin/gh-pages
+cp sorting/dist/index.html ../algo-pages-deploy/index.html
+git -C ../algo-pages-deploy add index.html
+git -C ../algo-pages-deploy commit -m "Update Sort Lab on GitHub Pages"
+git -C ../algo-pages-deploy push origin HEAD:gh-pages
+git worktree remove ../algo-pages-deploy
+```
+
+[Actions](https://github.com/yussak/algo-playground/actions) でデプロイ完了を確認し、公開ページを再読み込みします。

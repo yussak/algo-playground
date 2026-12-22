@@ -1,5 +1,7 @@
 # Sort Lab
 
+[GitHub Pages で試す](https://yussak.github.io/algo-playground/) ・ [公開手順](../README.md#github-pages-を更新する)
+
 ビルド後に dist/index.html をブラウザで開きます。外部サービスや API キーは不要です。
 
 ## アニメーション
