@@ -1,3 +1,5 @@
+import {DefaultRubyVM} from '@ruby/wasm-wasi/dist/browser'
+import rubySource from './sort.rb?raw'
 import url from './sort.wasm?url&inline'
 import { algorithms } from './algorithms'
 
@@ -48,14 +50,48 @@ function measure(wasm:Wasm, input:Uint32Array, expected:Uint32Array, id:number):
   return {n,id,comparisons,changes:wasm.changes(),times:times.map(t=>t.sort((a,b)=>a-b)[2])}
 }
 
-self.onmessage = async ({data}: MessageEvent<Uint32Array[]>) => {
+type Request = {inputs:Uint32Array[], rubyUrl?:string}
+
+async function measureRuby(url:string, inputs:Uint32Array[]){
+  self.postMessage({status:'Ruby を読み込み中…'})
+  const response = await fetch(url)
+  if(!response.ok) throw Error('Ruby VM unavailable')
+  const module = await WebAssembly.compile(await response.arrayBuffer())
+  const {vm} = await DefaultRubyVM(module,{consolePrint:false})
+  vm.eval(rubySource)
+  // Complete the cheaper sorts before the quadratic pass.
+  for(const ids of [[1,2],[0]]){
+    const ordered = ids[0]===0 ? [...inputs].sort((a,b)=>a.length-b.length) : inputs
+    for(const input of ordered){
+      const expected = input.slice().sort()
+      // Only decimal values from Uint32Array are interpolated.
+      vm.eval(`$input = [${input.join(',')}]; $expected = [${expected.join(',')}]`)
+      for(const id of ids){
+        const n = input.length
+        self.postMessage({progress:{id,n}})
+        const ruby = Number(vm.eval(`measure($input, $expected, ${id})`).toString())
+        if(!Number.isFinite(ruby) || ruby<0) throw Error('Invalid timing')
+        self.postMessage({id,n,ruby})
+      }
+    }
+  }
+}
+
+self.onmessage = async ({data:{inputs,rubyUrl}}: MessageEvent<Request>) => {
   try {
     const bytes = await (await fetch(url)).arrayBuffer()
     const {instance} = await WebAssembly.instantiate(bytes)
     const wasm = instance.exports as unknown as Wasm
-    for(const input of data){
+    for(const input of inputs){
       const expected = input.slice().sort()
       for(const id of [1,2,0]) self.postMessage(measure(wasm,input,expected,id))
+    }
+    if(rubyUrl){
+      try { await measureRuby(rubyUrl,inputs) }
+      catch(e){
+        console.error(e)
+        self.postMessage({error:'Ruby の計測に失敗しました。JS と Rust の結果を表示しています。'})
+      }
     }
   } catch(e) { self.postMessage({error:String(e)}) }
 }

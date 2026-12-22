@@ -58,3 +58,17 @@ for(const [id] of algorithms.entries()){
   assert.equal(w.changes(),replay.changes)
 }
 console.log('Batch offsets and operation counts OK')
+
+import {DefaultRubyVM} from '@ruby/wasm-wasi/dist/browser'
+const module = await WebAssembly.compile(readFileSync('node_modules/@ruby/3.4-wasm-wasi/dist/ruby.wasm'))
+const {vm} = await DefaultRubyVM(module,{consolePrint:false})
+vm.eval(readFileSync('sort.rb','utf8'))
+for(const id of algorithms.keys()){
+  for(const input of [[],[1],[3,2,1],[0,1,2],[5,1,3,5,1,1],Array.from({length:100},(_,i)=>i*57%100)]){
+    const expected = input.slice().sort((a,b)=>a-b)
+    const time = vm.eval(`measure([${input}], [${expected}], ${id})`).toString()
+    assert.ok(Number.isFinite(Number(time)) && Number(time)>=0)
+  }
+}
+assert.throws(()=>vm.eval('measure([2,1], [2,1], 0)'),/Ruby sort mismatch/)
+console.log('Ruby Wasm sorts and validation OK')

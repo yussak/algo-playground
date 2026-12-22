@@ -8,7 +8,7 @@
 
 「アニメーション」で Rust / Wasm のソートを1操作ずつ再生できます。3種類の同時再生にも対応しています。
 
-[速度比較](https://yussak.github.io/algo-playground/?mode=bench) では JavaScript と Rust / WebAssembly を7段階の要素数で一括計測し、実行時間と操作回数を比較できます。バブルソート、マージソート、クイックソートに対応しています。
+[速度比較](https://yussak.github.io/algo-playground/?mode=bench) では JavaScript と Rust / WebAssembly を7段階の要素数で一括計測し、実行時間と操作回数を比較できます。バブルソート、マージソート、クイックソートに対応しています。「Ruby も計測」を選ぶと、Wasm で動く Ruby 3.4 も同じ入力で比較できます。
 
 ## ローカルで起動する
 
@@ -31,13 +31,13 @@ npm run dev
 (cd sorting && npm ci && npm test && npm run build)
 ```
 
-ビルド成功後、公開用の作業ディレクトリに HTML をコピーして push します。
+ビルド成功後、公開用の作業ディレクトリに HTML、Ruby 本体とライセンスをコピーして push します。
 
 ```sh
 git fetch origin gh-pages
 git worktree add --detach ../algo-pages-deploy origin/gh-pages
-cp sorting/dist/index.html ../algo-pages-deploy/index.html
-git -C ../algo-pages-deploy add index.html
+cp sorting/dist/index.html sorting/dist/ruby.wasm sorting/dist/ruby-*.txt ../algo-pages-deploy/
+git -C ../algo-pages-deploy add index.html ruby.wasm ruby-LICENSE.txt ruby-NOTICE.txt
 git -C ../algo-pages-deploy commit -m "Update Sort Lab on GitHub Pages"
 git -C ../algo-pages-deploy push origin HEAD:gh-pages
 git worktree remove ../algo-pages-deploy

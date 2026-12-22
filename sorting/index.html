@@ -43,19 +43,20 @@
 <button id="run">再計測</button>
 </div>
 <div class="panel">
+<label class="ruby"><input id="ruby" type="checkbox"> Ruby も計測（初回約17 MB・1万件では1分以上かかる場合があります）</label>
 <div class="row"><h2>実行時間の比較</h2><span id="state" role="status"></span></div>
 <small>同じ配列で各5回の中央値を比較します。短いほど高速です。</small>
 <div id="pairs"></div>
-<small>速度比は JavaScript の時間 ÷ Rust / Wasm の時間。1倍を超えると Rust / Wasm が高速です。</small>
+<small>速度比は JavaScript の時間 ÷ 各実装の時間。1倍を超えるとその実装が高速です。</small>
 </div>
 </section>
 <section class="panel">
 <div class="row"><h2>要素数と実行時間</h2><label><input type="checkbox" id="log" checked> 縦軸を対数表示</label></div>
 <div class="filters">
-<select id="language" aria-label="表示する実行環境"><option>両方の実行環境</option><option>JavaScript</option><option>Rust / Wasm</option></select>
+<select id="language" aria-label="表示する実行環境"><option>すべての実行環境</option><option>JavaScript</option><option>Rust / Wasm</option><option hidden>Ruby / Wasm</option></select>
 <div id="keys"></div>
 </div>
-<small>実線は JavaScript、破線は Rust / Wasm。要素数を選ぶと詳細を表示します。</small>
+<small>実線は JavaScript、破線は Rust / Wasm<span id="rubyKey" hidden>、点線は Ruby / Wasm</span>。要素数を選ぶと詳細を表示します。</small>
 <svg id="plot" role="img" aria-label="要素数ごとの実行時間（ミリ秒）"></svg>
 <div id="ticks"></div>
 <small id="scale"></small>
@@ -68,6 +69,6 @@
 </section>
 </div>
 </main>
-<dialog><h2>計測のしくみ</h2><p>Rust で書いた関数を WebAssembly（Wasm）にコンパイルし、ブラウザの JavaScript から呼び出しています。データは端末内で処理します。</p><p>両方に同じ32ビット符号なし整数の配列をコピーします。予備計測後、順番を交互に変えて5回ずつ計測し、真ん中の値を表示します。毎回、標準ソートの結果と全要素を照合します。</p><p>短い処理は複数の配列をまとめて計測し、1回あたりに換算します。関数呼び出しを含み、Wasm の初期化、入力コピー、検証、操作回数の集計、描画は除きます。短い処理はタイマーの精度に左右されます。結果はこの端末と実装での目安です。</p><form method="dialog"><button>閉じる</button></form></dialog>
+<dialog><h2>計測のしくみ</h2><p>Rust で書いた関数を WebAssembly（Wasm）にコンパイルし、ブラウザの JavaScript から呼び出しています。データは端末内で処理します。</p><p>各実装に同じ整数列を渡します。Ruby は Wasm 版の Ruby 処理系でコードを実行し、JS と Rust の計測後に Ruby 内で時間を測ります。予備計測後、JS と Rust の順番を交互に変えて5回ずつ計測し、真ん中の値を表示します。毎回、標準ソートの結果と全要素を照合します。</p><p>短い処理は複数の配列をまとめて計測し、1回あたりに換算します。関数呼び出しを含み、Wasm の初期化、入力コピー、検証、操作回数の集計、描画は除きます。短い処理はタイマーの精度に左右されます。結果はこの端末と実装での目安です。</p><form method="dialog"><button>閉じる</button></form></dialog>
 <script type="module" src="./main.ts"></script>
 </html>

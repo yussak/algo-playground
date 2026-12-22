@@ -11,6 +11,9 @@ const costs = ['O(n²)','O(n log n)','O(n log n)']
 const focus = select('focus')
 const pattern = select('pattern')
 const language = select('language')
+const ruby = get('ruby') as HTMLInputElement
+const labels = ['JavaScript','Rust / Wasm','Ruby / Wasm']
+const environments = ()=>ruby.checked ? labels : labels.slice(0,2)
 const log = get('log') as HTMLInputElement
 const state = get('state')
 const plot = document.querySelector<SVGSVGElement>('#plot')!
@@ -18,7 +21,7 @@ const fmt = (v:number)=>v.toLocaleString('en-US')
 const results = new Map<number,Result>()
 const result = (n:number,id:number)=>results.get(n*3+id)
 const ms = (v?:number)=>v===undefined?'—':v===0?'< 分解能':Number(v.toPrecision(3))+' ms'
-const ratio = (a?:number,b?:number)=>a && b ? (a/b).toFixed(2)+'×':'—'
+const ratio = (a?:number,b?:number)=>a && b ? (a/b < 0.01 ? '<0.01' : (a/b).toFixed(2))+'×':'—'
 const enabled = [true,true,true]
 let worker:Worker|undefined
 let inputs:Uint32Array[] = []
@@ -27,6 +30,13 @@ export function cancel(){
   worker?.terminate()
   worker = undefined
 }
+
+function completed(){
+  let count = 0
+  for(const row of results.values()) count += row.times.length
+  return count
+}
+function total(){ return sizes.length*names.length*environments().length }
 
 function measure(fresh:boolean){
   cancel()
@@ -44,20 +54,29 @@ function measure(fresh:boolean){
     get('run').textContent = '再計測'
   }
   current.onerror = ()=>finish('計測エラー')
-  current.onmessage = ({data:r}:MessageEvent<Result & {error?:string}>)=>{
+  current.onmessage = ({data:r}:MessageEvent<Result | {error:string} | {status:string} | {progress:{id:number,n:number}} | {id:number,n:number,ruby:number}>)=>{
     if(current!==worker) return
-    if(r.error) return finish(r.error)
-    results.set(r.n*3+r.id,r)
-    state.textContent = '計測中 '+results.size*2+' / '+sizes.length*6
-    if(results.size===sizes.length*3) finish('✓ 全42条件で一致')
+    if('error' in r) return finish(r.error)
+    if('status' in r){ state.textContent=r.status; return }
+    if('progress' in r){
+      state.textContent = `Ruby · ${names[r.progress.id]} ${fmt(r.progress.n)} 件（${completed()}/${total()}）`
+      return
+    }
+    if('ruby' in r) result(r.n,r.id)!.times[2] = r.ruby
+    else results.set(r.n*3+r.id,r)
+    state.textContent = '計測中 '+completed()+' / '+total()
+    if(completed()===total()) finish('✓ 全'+total()+'条件で一致')
     render()
   }
   // 選択中のサイズを先に表示する。
-  current.postMessage([...inputs].sort((a,b)=>Number(b.length===Number(focus.value))-Number(a.length===Number(focus.value))))
+  current.postMessage({
+    inputs:[...inputs].sort((a,b)=>Number(b.length===Number(focus.value))-Number(a.length===Number(focus.value))),
+    rubyUrl:ruby.checked ? new URL('./ruby.wasm',document.baseURI).href : undefined
+  })
 }
 
 export function start(){
-  if(results.size!==sizes.length*3) measure(!inputs.length)
+  if(completed()!==total()) measure(!inputs.length)
   else render()
 }
 
@@ -66,16 +85,16 @@ function render(){
   const rows = names.map((_,id)=>result(n,id))
   const max = Math.max(0,...rows.flatMap(r=>r?.times??[]))
   get('pairs').innerHTML = rows.map((r,id)=>{
-    const [js,wasm] = r?.times??[]
+    const times = environments().map((_,k)=>r?.times[k])
     return `<div class="pair"><div><b>${names[id]}ソート</b><small>平均 ${costs[id]}</small></div>
-      <div>${[js,wasm].map((time,k)=>`<div class="timing"><span>${k?'Rust / Wasm':'JavaScript'}</span><div class="track"><div style="width:${time && max ? time/max*100:0}%"></div></div><b>${ms(time)}</b></div>`).join('')}</div>
-      <div class="ratio"><small>速度比</small>${ratio(js,wasm)}</div></div>`
+      <div>${times.map((time,k)=>`<div class="timing"><span>${labels[k]}</span><div class="track"><div style="width:${time && max ? time/max*100:0}%"></div></div><b>${ms(time)}</b><span class="ratio">${k?ratio(times[0],time):"基準"}</span></div>`).join('')}</div>
+      </div>`
   }).join('')
   get('detail').textContent = fmt(n)+' 件の操作回数'
   get('counts').innerHTML = rows.map((r,id)=>{
     const prev = result(n/2,id)
     return `<div><b>${names[id]}ソート</b><p>比較　${r?fmt(r.comparisons):'—'} 回<br>${id===1?'書込':'交換'}　${r?fmt(r.changes):'—'} 回</p>
-      <small>${sizes.includes(n/2)?fmt(n/2)+' → '+fmt(n)+' 件<br>JS '+ratio(r?.times[0],prev?.times[0])+'　Wasm '+ratio(r?.times[1],prev?.times[1]):'半分の要素数は計測対象外'}</small></div>`
+      <small>${sizes.includes(n/2)?fmt(n/2)+' → '+fmt(n)+' 件<br>JS '+ratio(r?.times[0],prev?.times[0])+'　Rust '+ratio(r?.times[1],prev?.times[1])+(ruby.checked?'　Ruby '+ratio(r?.times[2],prev?.times[2]):''):'半分の要素数は計測対象外'}</small></div>`
   }).join('')
   draw()
 }
@@ -85,7 +104,7 @@ function draw(){
   if(!width) return
   const left = 58, right = width-24, top = 26, bottom = 226
   const x = (i:number)=>left+(right-left)*Math.log10(sizes[i]/sizes[0])/2
-  const series = names.flatMap((_,id)=>[0,1].map(k=>({
+  const series = names.flatMap((_,id)=>environments().map((_,k)=>({
     id,k,points:sizes.map(n=>result(n,id)?.times[k])
   }))).filter(s=>enabled[s.id] && (!language.selectedIndex || language.selectedIndex===s.k+1))
   const values = series.flatMap(s=>s.points).filter((v):v is number=>v!==undefined && v>0)
@@ -108,9 +127,9 @@ function draw(){
       const cy = y(log.checked?Math.log10(v):v)
       path += (connected?'L':'M')+x(i)+' '+cy
       connected = true
-      dots += `<circle cx="${x(i)}" cy="${cy}" r="3.5" fill="${k?'white':colors[id]}" stroke="${colors[id]}" stroke-width="2"><title>${names[id]} ${k?'Wasm':'JS'} · ${fmt(sizes[i])} 件 · ${ms(v)}</title></circle>`
+      dots += `<circle cx="${x(i)}" cy="${cy}" r="3.5" fill="${k?'white':colors[id]}" stroke="${colors[id]}" stroke-width="2"><title>${names[id]} ${labels[k]} · ${fmt(sizes[i])} 件 · ${ms(v)}</title></circle>`
     })
-    svg += `<path d="${path}" stroke="${colors[id]}" fill="none" stroke-width="2" stroke-dasharray="${k?'6 4':'none'}"/>${dots}`
+    svg += `<path d="${path}" stroke="${colors[id]}" fill="none" stroke-width="2" stroke-dasharray="${['none','6 4','2 3'][k]}"/>${dots}`
   }
   plot.innerHTML = svg
   const ticks = get('ticks').querySelectorAll('button')
@@ -141,6 +160,16 @@ names.forEach((name,id)=>{
   }
   get('keys').append(btn)
 })
+if(location.protocol==="file:"){
+  ruby.disabled = true
+  ruby.parentElement!.append(" ※ Ruby は HTTP 配信時のみ利用できます")
+}
+ruby.onchange = ()=>{
+  language.options[3].hidden = !ruby.checked
+  get('rubyKey').hidden = !ruby.checked
+  if(!ruby.checked && language.selectedIndex===3) language.selectedIndex=0
+  measure(false)
+}
 focus.onchange = render
 pattern.onchange = get('fresh').onclick = ()=>measure(true)
 language.onchange = log.onchange = draw
