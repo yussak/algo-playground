@@ -1,6 +1,6 @@
 # algo-playground
 
-[Sort Lab をブラウザで開く](https://yussak.github.io/algo-playground/)
+[Algo Playground をブラウザで開く](https://yussak.github.io/algo-playground/)
 
 アルゴリズムの動きと処理時間を自分で試すためのリポジトリです。
 
@@ -38,7 +38,7 @@ git fetch origin gh-pages
 git worktree add --detach ../algo-pages-deploy origin/gh-pages
 cp sorting/dist/index.html sorting/dist/ruby.wasm sorting/dist/ruby-*.txt ../algo-pages-deploy/
 git -C ../algo-pages-deploy add index.html ruby.wasm ruby-LICENSE.txt ruby-NOTICE.txt
-git -C ../algo-pages-deploy commit -m "Update Sort Lab on GitHub Pages"
+git -C ../algo-pages-deploy commit -m "Update Algo Playground on GitHub Pages"
 git -C ../algo-pages-deploy push origin HEAD:gh-pages
 git worktree remove ../algo-pages-deploy
 ```

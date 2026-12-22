@@ -144,3 +144,7 @@ pre .active{background:#425abc;color:white}
 }
 .ruby{display:block;margin-bottom:16px;cursor:pointer}
 .timing:nth-child(3) .track div{background:#ca3453}
+@media(max-width:420px){
+  nav strong{font-size:18px;gap:8px;white-space:nowrap}
+  nav button{font-size:12px;padding:8px 2px;white-space:nowrap}
+}

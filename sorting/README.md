@@ -1,4 +1,4 @@
-# Sort Lab
+# Algo Playground
 
 [GitHub Pages で試す](https://yussak.github.io/algo-playground/) ・ [公開手順](../README.md#github-pages-を更新する)
 
