@@ -105,8 +105,8 @@ pre .active{background:#425abc;color:white}
 #fresh{height:45px;background:#eff2ff;color:#304bc9}
 #pairs{margin:15px 0;border-bottom:1px solid #e6ebf3}
 .pair,.timing,#counts{display:grid;align-items:center;gap:18px}
-.pair{grid-template-columns:145px 1fr 78px;border-top:1px solid #e6ebf3;padding:15px 0}
-.timing{grid-template-columns:98px 1fr 105px;font-size:13px;gap:10px}
+.pair{grid-template-columns:145px 1fr;border-top:1px solid #e6ebf3;padding:15px 0}
+.timing{grid-template-columns:98px 1fr 105px 68px;font-size:13px;gap:10px}
 .timing+.timing{margin-top:6px}
 .timing b,.ratio{text-align:right;font-variant-numeric:tabular-nums}
 .timing .track{grid-column:auto;height:11px}
@@ -132,7 +132,7 @@ pre .active{background:#425abc;color:white}
 #benchmark .row{flex-wrap:wrap}
 .pair{grid-template-columns:1fr auto;gap:7px}
 .pair>div:first-child small,.ratio small{display:inline;margin:0 5px;font-size:11px}
-.timing{grid-template-columns:86px 1fr 90px;font-size:12px;gap:4px}
+.timing{grid-template-columns:80px 1fr 78px 54px;font-size:12px;gap:4px}
 .pair>div:nth-child(2){grid-area:2/1/3/3}
 #counts{grid-template-columns:1fr;gap:8px}
 #counts>div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
@@ -142,3 +142,5 @@ pre .active{background:#425abc;color:white}
 #keys{gap:5px}
 #keys button{padding:5px;font-size:12px}
 }
+.ruby{display:block;margin-bottom:16px;cursor:pointer}
+.timing:nth-child(3) .track div{background:#ca3453}
